@@ -2,7 +2,7 @@
 //
 //   Filename: UserController.java
 //   Author: Kyle McColgan
-//   Date: 12 November 2025
+//   Date: 28 November 2026
 //   Description: This file provides user profile functionality.
 //
 //***************************************************************************************
@@ -10,8 +10,8 @@
 package mcckyle.gratitudejournal.gratitudejournal.controller;
 
 import mcckyle.gratitudejournal.gratitudejournal.model.User;
-import mcckyle.gratitudejournal.gratitudejournal.repository.UserRepository;
 import mcckyle.gratitudejournal.gratitudejournal.security.UserDetailsImpl;
+import mcckyle.gratitudejournal.gratitudejournal.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,14 +25,19 @@ import java.util.Map;
 @CrossOrigin(origins = "http://localhost:3000")
 public class UserController
 {
+    private final UserService userService;
+
     @Autowired
-    private UserRepository userRepository;
+    public UserController(UserService userService)
+    {
+        this.userService = userService;
+    }
 
     // --- Get Current User. ---
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(@AuthenticationPrincipal UserDetailsImpl userDetails)
     {
-        User user = userRepository.findById(userDetails.getId())
+        User user = userService.findById(userDetails.getId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         return ResponseEntity.ok(user);
@@ -42,7 +47,7 @@ public class UserController
     @PutMapping("/update")
     public ResponseEntity<?> updateProfile(@AuthenticationPrincipal UserDetailsImpl userDetails, @RequestBody Map<String, String> updateRequest)
     {
-        User user = userRepository.findById(userDetails.getId())
+        User user = userService.findById(userDetails.getId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         //Update allowed fields.
@@ -62,7 +67,7 @@ public class UserController
         }
 
         // Save updated user.
-        userRepository.save(user);
+        userService.findById(user.getId());
 
         Map<String, Object> response = new HashMap<>();
         response.put("message", "Profile updated successfully!");
