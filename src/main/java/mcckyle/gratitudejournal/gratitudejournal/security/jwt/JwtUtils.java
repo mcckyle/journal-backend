@@ -2,7 +2,7 @@
 //
 //     Filename: JwtUtils.java
 //     Author: Kyle McColgan
-//     Date: 27 November 2025
+//     Date: 28 November 2026
 //     Description: This file contains the auth token generation process.
 //
 //***************************************************************************************
@@ -37,11 +37,11 @@ public class JwtUtils
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.joining(","));
 
-        String jti = UUID.randomUUID().toString(); //Add unique identifier.
+        String jti = UUID.randomUUID().toString();
 
         return Jwts.builder()
-                .setIssuer("gratitudejournal")
-                .setAudience("gratitudejournal-client")
+                .setIssuer("journal_app")
+                .setAudience("journal_app-client")
                 .setId(jti)
                 .setSubject(String.valueOf(userId))
                 .claim("username", username)  // Include userId in the JWT
@@ -55,8 +55,8 @@ public class JwtUtils
     public String generateRefreshToken(Integer userId)
     {
         return Jwts.builder()
-                .setIssuer("gratitudejournal")
-                .setAudience("gratitudejournal-client")
+                .setIssuer("journal_app")
+                .setAudience("journal_app-client")
                 .setSubject(String.valueOf(userId))
                 .setIssuedAt(new Date())
                 .setExpiration(new Date((new Date()).getTime() + 604800000)) //One week.
@@ -69,8 +69,8 @@ public class JwtUtils
         try
         {
             return Jwts.parserBuilder()
-                    .requireIssuer("gratitudejournal")
-                    .requireAudience("gratitudejournal-client")
+                    .requireIssuer("journal_app")
+                    .requireAudience("journal_app-client")
                     .setSigningKey(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
                     .build()
                     .parseClaimsJws(token)

@@ -2,7 +2,7 @@
 //
 //     Filename: CorsConfig.java
 //     Author: Kyle McColgan
-//     Date: 28 November 2025
+//     Date: 28 November 2026
 //     Description: This file implements a custom CORS config bean for security.
 //
 //***************************************************************************************
@@ -26,11 +26,8 @@ public class CorsConfig
     public CorsConfigurationSource corsConfigurationSource()
     {
         CorsConfiguration corsConfig = new CorsConfiguration();
-        corsConfig.setAllowedOriginPatterns(List.of(
-                "http://localhost:3000",
-                "https://journal-backend-vnla.onrender.com" //Replace with real URL.
-        ));
-        corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        corsConfig.setAllowedOriginPatterns(List.of("http://localhost:5173"));
+        corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         corsConfig.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         corsConfig.setExposedHeaders(List.of(
                 "Set-Cookie",
