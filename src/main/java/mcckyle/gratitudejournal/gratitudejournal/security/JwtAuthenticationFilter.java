@@ -2,7 +2,7 @@
 //
 //     Filename: JwtAuthenticationFilter.java
 //     Author: Kyle McColgan
-//     Date: 28 November 2025
+//     Date: 28 November 2026
 //     Description: This file provides the auth token validation implementation.
 //
 //***************************************************************************************
@@ -17,7 +17,6 @@ import mcckyle.gratitudejournal.gratitudejournal.security.jwt.JwtUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
@@ -34,7 +33,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter
     public JwtAuthenticationFilter(JwtUtils jwtUtils, UserDetailsServiceImpl userDetailsService)
     {
         this.jwtUtils = jwtUtils;
-        this.userDetailsService = userDetailsService; // Inject UserDetailsServiceImpl bean
+        this.userDetailsService = userDetailsService;
     }
 
     @Override
@@ -42,9 +41,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter
         String path = request.getServletPath();
 
         //Skip only register / signin / refresh endpoints.
-        return path.equals("/api/auth/signin")
+        return "OPTIONS".equalsIgnoreCase(request.getMethod())
+                || path.equals("/api/auth/signin")
                 || path.equals("/api/auth/register")
-                || path.equals("/api/auth/refresh");
+                || path.equals("/api/auth/refresh")
+                || path.equals("/api/auth/logout");
     }
 
     @Override
@@ -52,10 +53,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter
             throws ServletException, IOException
     {
         String authHeader = request.getHeader("Authorization");
+        System.out.println("Authorization header: " + authHeader);
 
         if ( (authHeader != null) && (authHeader.startsWith("Bearer ")) )
         {
             String jwt = authHeader.substring(7); // Remove the "Bearer " prefix.
+            System.out.println("JWT received: " + jwt);
+            System.out.println("JWT valid? " + jwtUtils.validateJwtToken(jwt));
 
             if (jwtUtils.validateJwtToken(jwt))
             {
@@ -67,7 +71,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter
                     try
                     {
                         // Use UserDetailsService to load user details
-                        UserDetails userDetails = userDetailsService.loadUserById(userId);
+                        UserDetailsImpl userDetails = (UserDetailsImpl) userDetailsService.loadUserById(userId);
 
                         // Create authentication token and set it in the context
                         UsernamePasswordAuthenticationToken token =
