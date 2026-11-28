@@ -2,7 +2,7 @@
 //
 //     Filename: SecurityFilterChainConfig.java
 //     Author: Kyle McColgan
-//     Date: 27 November 2025
+//     Date: 28 November 2026
 //     Description: This file implements a custom Security FilterChain configuration.
 //
 //***************************************************************************************
@@ -39,7 +39,13 @@ public class SecurityFilterChainConfig
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll() //Register, signin, refresh, validate endpoints.
+                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/auth/signin",
+                                "/api/auth/register",
+                                "/api/auth/refresh",
+                                "/api/auth/validate",
+                                "/api/auth/logout").permitAll()
+                        .requestMatchers("/api/auth/me").authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class) //Add the JWT Filter.
@@ -59,9 +65,9 @@ public class SecurityFilterChainConfig
                         )
                         .contentSecurityPolicy(csp -> csp
                                 .policyDirectives("default-src 'self'; " +
-                                                  "script-src 'self'; " +
-                                                  "style-src 'self' 'unsafe-inline'; " +
-                                                  "img-src 'self' data:;"
+                                        "script-src 'self'; " +
+                                        "style-src 'self' 'unsafe-inline'; " +
+                                        "img-src 'self' data:;"
                                 )
                         )
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)

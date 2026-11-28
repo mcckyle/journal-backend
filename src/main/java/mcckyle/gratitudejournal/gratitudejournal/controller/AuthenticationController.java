@@ -2,7 +2,7 @@
 //
 //   Filename: AuthenticationController.java
 //   Author: Kyle McColgan
-//   Date: 28 November 2025
+//   Date: 28 November 2026
 //   Description: This file provides register and login functionality.
 //
 //***************************************************************************************
@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -61,10 +62,10 @@ public class AuthenticationController
     {
         try
         {
-            // Register the user using UserService with the new DTO.
-            User registeredUser = userService.registerUser(userRegistrationDTO);  // Pass DTO instead of RegisterRequest
+            //Register the user using UserService with the new DTO.
+            User registeredUser = userService.registerUser(userRegistrationDTO);
 
-            // Generate the access token immediately.
+            //Generate the access token immediately.
             String accessToken = jwtUtils.generateJwtToken(
                     registeredUser.getId(),
                     registeredUser.getUsername(),
@@ -75,7 +76,7 @@ public class AuthenticationController
 
             String refreshToken = jwtUtils.generateRefreshToken(registeredUser.getId());
 
-            // Create and return the response.
+            //Create and return the response.
             ResponseCookie cookie = ResponseCookie.from("refresh_token", refreshToken)
                     .httpOnly(true)
                     .secure(false) //turn off for localhost.
@@ -102,7 +103,7 @@ public class AuthenticationController
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@RequestBody UserAuthenticationDTO authenticationDTO, HttpServletResponse response)
     {
-        // Authenticate the user using the provided credentials from DTO.
+        //Authenticate the User using the provided credentials from DTO.
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         authenticationDTO.getUsername(),
@@ -113,7 +114,7 @@ public class AuthenticationController
         SecurityContextHolder.getContext().setAuthentication(authentication);
         UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
 
-        // Generate the JWT token.
+        // Generate the JWT token with roles.
         String accessToken = jwtUtils.generateJwtToken(
                 userDetails.getId(),
                 userDetails.getUsername(),
@@ -148,7 +149,7 @@ public class AuthenticationController
         ResponseCookie clearCookie = ResponseCookie.from("refresh_token", "")
                 .httpOnly(true)
                 .secure(false)
-                .sameSite("None")
+                .sameSite("Lax")
                 .path("/")
                 .maxAge(0) //Expires immediately.
                 .build();
@@ -237,7 +238,7 @@ public class AuthenticationController
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(Authentication authentication)
     {
-        if ( (authentication == null) || ( ! authentication.isAuthenticated()) )
+        if ( (authentication == null) || (authentication instanceof AnonymousAuthenticationToken))
         {
             return ResponseEntity.status(401).body("Unauthorized");
         }
